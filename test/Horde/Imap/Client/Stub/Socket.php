@@ -112,12 +112,12 @@ class Horde_Imap_Client_Stub_Socket extends Horde_Imap_Client_Socket
         return $pipeline;
     }
 
-    public function doResponseCode($data)
+    public function doResponseCode($data, $pipeline = null)
     {
         $server = Horde_Imap_Client_Interaction_Server::create(
             new Horde_Imap_Client_Tokenize($data)
         );
-        $this->_responseCode($this->_pipeline(), $server);
+        $this->_responseCode($pipeline ?? $this->_pipeline(), $server);
     }
 
     public function pipeline($cmd = null)
