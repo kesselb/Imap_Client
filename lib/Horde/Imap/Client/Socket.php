@@ -1219,7 +1219,7 @@ class Horde_Imap_Client_Socket extends Horde_Imap_Client_Base
 
             /* Let the 'CLOSED' response code handle mailbox switching if
              * QRESYNC is active. */
-            if ($this->_selected) {
+            if ($this->_selected && empty($this->_temp['noclosed'])) {
                 $pipeline->data['qresyncmbox'] = array($mailbox, $mode);
             } else {
                 $this->_changeSelected($mailbox, $mode);
@@ -1253,6 +1253,19 @@ class Horde_Imap_Client_Socket extends Horde_Imap_Client_Base
                 }
             }
             throw $e;
+        }
+
+        /* No CLOSED response code (RFC 7162 [3.2.11]), e.g. iCloud: the
+         * response was recorded for the previously selected mailbox. */
+        if (isset($pipeline->data['qresyncmbox']) && !is_null($this->_selected)) {
+            $this->_debug->info(
+                'Server did not send a CLOSED response code; not deferring mailbox switches.'
+            );
+            $this->_temp['noclosed'] = true;
+            $this->_mailboxOb()->reset();
+            $this->_changeSelected(null);
+            $this->_openMailbox($mailbox, $mode);
+            return;
         }
 
         if ($qresync) {

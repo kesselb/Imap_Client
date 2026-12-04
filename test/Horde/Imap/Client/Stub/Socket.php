@@ -120,6 +120,17 @@ class Horde_Imap_Client_Stub_Socket extends Horde_Imap_Client_Socket
         $this->_responseCode($pipeline ?? $this->_pipeline(), $server);
     }
 
+    public function openMailboxWithoutClosed($from, $to)
+    {
+        $this->captureSendCmd = true;
+        $c = new Horde_Imap_Client_Data_Capability_Imap();
+        $c->add('QRESYNC');
+        $c->enable('QRESYNC');
+        $this->_init['capability'] = $c;
+        $this->_changeSelected(Horde_Imap_Client_Mailbox::get($from), Horde_Imap_Client::OPEN_READONLY);
+        $this->_openMailbox(Horde_Imap_Client_Mailbox::get($to), Horde_Imap_Client::OPEN_READONLY);
+    }
+
     public function pipeline($cmd = null)
     {
         return $this->_pipeline($cmd);

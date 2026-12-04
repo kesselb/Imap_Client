@@ -367,6 +367,17 @@ class Horde_Imap_Client_SocketTest extends \PHPUnit\Framework\TestCase
         $this->assertArrayNotHasKey('qresyncmbox', $pipeline->data);
     }
 
+    public function testQresyncSwitchWithoutClosed()
+    {
+        $client = new Horde_Imap_Client_Stub_Socket(array(
+            'cache' => array('backend' => new Horde_Imap_Client_Cache_Backend_Null()),
+            'password' => 'foo',
+            'username' => 'bar'
+        ));
+        $client->openMailboxWithoutClosed('INBOX', 'Sent');
+        $this->assertEquals('Sent', $client->currentMailbox()['mailbox']);
+    }
+
     public function testVanishedCommand()
     {
         // 200 non-consecutive 4-digit UIDs, fits in one 2000-octet command.
